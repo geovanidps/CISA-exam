@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulados CISA e PenTest+</title>
+<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:20px auto;padding:16px;line-height:1.5}button{padding:10px 16px;margin:6px;cursor:pointer}.q{border:1px solid #ccc;border-radius:12px;padding:16px;margin:14px 0}label{display:block;margin:6px 0}.ok{color:green}.err{color:#b00}</style></head>
+<body>
+<h1>Simulados CISA e CompTIA PenTest+</h1>
+<p>Questões originais, no formato e nível das provas oficiais. Escolha a prova, responda e clique em Corrigir.</p>
+<label>Prova: <select id="exam"><option value="cisa">CISA (ISACA)</option><option value="pentest">CompTIA PenTest+ PT0-003</option></select></label>
+<label>Nível: <select id="level"><option value="1">Nível 1 - Fundamentos</option><option value="2">Nível 2 - Intermediário</option><option value="3">Nível 3 - Avançado / prova completa</option></select></label>
+<button onclick="startLevel()">Iniciar simulado</button>
+<p id="timer"></p>
+<div id="quiz"></div>
+<button id="grade" style="display:none" onclick="grade()">Corrigir</button>
+<p id="result"></p>
+<script>
+const DATA={
+cisa:[
+["Principal objetivo de auditoria baseada em risco?",["Testar tudo","Priorizar maior risco","Substituir gestão","Zero falhas"],1],
+["Responsável final pela governança de TI?",["Auditoria","Fornecedor","Alta administração","Usuários"],2],
+["Controle preventivo:",["Log","Segregação de funções","Relatório de exceção","Backup restaurado"],1],
+["Na aquisição de sistema, verificar primeiro:",["Interface","Requisitos de negócio e segurança","Fornecedor","Equipe"],1],
+["Melhor teste de acesso privilegiado:",["Entrevista","Revisar contas admin e logs","Desligar servidor","Trocar todas senhas"],1],
+["RTO é:",["Tempo máximo para restaurar serviço","Dados perdidos","Custo backup","Tempo auditoria"],0],
+["Achado de auditoria contém:",["Opinião","Critério, condição, causa, efeito, recomendação","Só recomendação","Culpado"],1],
+["Segregação de funções reduz:",["Velocidade","Fraude e erro","Licenças","Rede"],1],
+["Classificação de dados serve para:",["Aumentar arquivos","Controles por sensibilidade","Apagar backup","Liberar acesso"],1],
+["Plano de continuidade deve ser:",["Sem teste","Testado periodicamente","Só TI","Igual sempre"],1],
+["Amostragem estatística projeta resultado para:",["Amostra","População","Gestor","Nada"],1],
+["Controle detectivo:",["Firewall","MFA","Monitoramento de logs","Política senhas"],2],
+["Mudança emergencial deve:",["Ignorar aprovação","Registrar e aprovar conforme processo","Nunca ocorrer","Sem registro"],1],
+["Acesso de ex-funcionário ativo indica falha em:",["Backup","Desprovisionamento","Rede","Treinamento"],1],
+["Evidência mais confiável:",["Verbal","Documento do sistema revisado","E-mail antigo","Opinião"],1],
+["RPO é:",["Perda máxima de dados aceitável","Tempo resposta","Custo","Prazo"],0],
+["Gestão de fornecedores avalia:",["Preço só","Contrato, SLA, segurança, monitoramento","Logotipo","Endereço"],1],
+["Separar desenvolvimento e produção evita:",["Testes","Alteração não aprovada em produção","Backup","Documentação"],1],
+["KRI serve para:",["Punir","Alertar exposição ao risco","Fechar auditoria","Trocar sistema"],1],
+["Follow-up verifica:",["Novos funcionários","Recomendações implementadas","Férias","Licenças"],1]
+],
+pentest:[
+["Documento mais importante antes do pentest:",["Relatório","Autorização e regras de engajamento","Senhas","Print"],1],
+["Reconhecimento passivo:",["Scan agressivo","OSINT público","Exploit","Brute force"],1],
+["Nmap -sV detecta:",["Logs","Versões de serviços","Usuário","Disco"],1],
+["SQL Injection manipula:",["Performance","Consulta ao banco","DNS","Banda"],1],
+["Enumeração local busca:",["Papel parede","Privilégios, usuários, serviços, credenciais","E-mails pessoais","Nada"],1],
+["Hashcat serve para:",["Scan rede","Quebra de hashes","Backup","Firewall"],1],
+["Movimento lateral é:",["Trocar sala","Mover para outros sistemas","Desligar","Atualizar"],1],
+["Relatório prioriza por:",["Alfabeto","Risco e impacto","Texto","Cor"],1],
+["XSS armazenado:",["Script salvo executado para outros","Senha forte","Backup falha","Porta fecha"],0],
+["Defesa contra brute force:",["Senha curta","MFA e bloqueio","Sem logs","Admin geral"],1],
+["Escopo define:",["Férias","Alvos, limites, janelas","Salário","Fornecedor"],1],
+["Enumeração DNS revela:",["Subdomínios e registros","Senhas sempre","Chaves privadas","Nada"],0],
+["Burp Suite testa:",["Vídeo","Aplicações web","Backup","Antivírus"],1],
+["Escalação de privilégio é:",["Promoção","Obter acesso maior","Trocar senha própria","Reiniciar"],1],
+["Exploit público deve ser:",["Usado sem ler","Validado no escopo","Enviado a todos","Ignorado"],1],
+["Persistência autorizada testa:",["Detecção e permanência","Apagar dados","Cobrança","Nada"],0],
+["Wireshark captura:",["Fotos","Tráfego de rede","Banco","Só Windows"],1],
+["Fase final inclui:",["Esconder achados","Relatório e recomendações","Ataque sem autorização","Apagar relatório"],1],
+["SSRF permite:",["Servidor requisitar recursos internos","SEO","RAM","Monitor"],0],
+["Segmentação de rede limita:",["Ataque aumenta","Movimento lateral","MFA","Tudo liberado"],1]
+]};
+let current=[];
+let timerInt=null,seconds=0;
+function startLevel(){const k=document.getElementById('exam').value;const lv=+document.getElementById('level').value;
+let all=DATA[k];current=lv===1?all.slice(0,7):lv===2?all.slice(7,14):all;
+seconds=lv===3?(k==='cisa'?240*60:165*60):lv*10*60;clearInterval(timerInt);
+timerInt=setInterval(()=>{seconds--;document.getElementById('timer').textContent='Tempo restante: '+Math.floor(seconds/60)+' min '+(seconds%60)+' s';if(seconds<=0){clearInterval(timerInt);grade()}},1000);
+render();}
+function start(k){current=DATA[k];render();}
+function render(){const d=document.getElementById('quiz');d.innerHTML='';
+current.forEach((q,i)=>{let h=`<div class="q"><b>${i+1}. ${q[0]}</b>`;
+q[1].forEach((a,j)=>{h+=`<label><input type="radio" name="q${i}" value="${j}"> ${"ABCD"[j]}) ${a}</label>`});
+h+=`<p id="f${i}"></p></div>`;d.innerHTML+=h});
+document.getElementById('grade').style.display='block';document.getElementById('result').textContent='';}
+function grade(){let score=0;current.forEach((q,i)=>{const s=document.querySelector(`input[name=q${i}]:checked`);
+const f=document.getElementById('f'+i);if(s&&+s.value===q[2]){score++;f.innerHTML='<span class="ok">Correto</span>'}else{f.innerHTML=`<span class="err">Errado. Gabarito: ${"ABCD"[q[2]]}</span>`}});
+clearInterval(timerInt);const pct=Math.round(score/current.length*100);
+document.getElementById('result').innerHTML=`Pontuação: ${score}/${current.length} (${pct}%)<br><button onclick="startLevel()">Realizar novamente</button>`;}
+</script></body></html>
