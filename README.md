@@ -28,3 +28,6 @@ Níveis:
 4. A página ficará em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
 
 Feito por Geovane Oliveira.
+
+## CySA+ CS0-003
+Simulador em `cysa.html`: 5 provas, 85 questões, 165 minutos, aprovação 750/900, em português.
