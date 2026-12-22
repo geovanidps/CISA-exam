@@ -52,6 +52,7 @@ Simulador em `cysa.html`: 5 provas, 85 questões, 165 minutos, aprovação 750/9
 - [Comunicação em incidentes, Domínio 4](https://www.youtube.com/watch?v=qcxyNB5Ihho)
 
 ## PenTest+ PT0-003 — livros e vídeos
+https://geovanidps.github.io/CISA-exam/
 
 Livros, vídeos do YouTube e plano de estudos completos no repositório
 [geovanidps/pentest-plus](https://github.com/geovanidps/pentest-plus).
